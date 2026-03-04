@@ -20,22 +20,20 @@ export default function Contact() {
   const onSubmit = async (data: z.infer<typeof contactSchema>) => {
     setIsSubmitting(true);
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
+      const response = await fetch("https://formsubmit.co/ajax/berwegersolutions@gmail.com", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          access_key: "YOUR_ACCESS_KEY_HERE", // User needs to replace this
-          subject: "Neue Kontaktanfrage (Dachsanierung Berlin)",
-          from_name: "Dachsanierung Berlin",
+          _subject: "Neue Kontaktanfrage (Dachsanierung Berlin)",
           ...data,
         }),
       });
 
       const result = await response.json();
-      if (result.success) {
+      if (response.ok && result.success === 'true') {
         setIsSubmitted(true);
       } else {
         alert("Es gab einen Fehler. Bitte versuchen Sie es später erneut.");
@@ -52,7 +50,7 @@ export default function Contact() {
     <div className="min-h-screen bg-white py-12 px-4 md:px-8">
       <div className="container mx-auto max-w-4xl">
         <h1 className="text-4xl font-display font-bold text-slate-900 mb-8 text-center">Kontakt</h1>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {/* Contact Info */}
           <div className="space-y-8">
@@ -74,7 +72,7 @@ export default function Contact() {
                 </div>
               </div>
             </div>
-            
+
             <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
               <p className="text-blue-800 text-sm">
                 <strong>Hinweis:</strong> Wir sind eine Vermittlungsplattform. Für konkrete Angebote nutzen Sie bitte unseren kostenlosen <a href="#kalkulator" className="underline font-bold">Kostenrechner</a>.
@@ -96,7 +94,7 @@ export default function Contact() {
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">Name</label>
-                  <input 
+                  <input
                     {...register('name')}
                     className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                     placeholder="Ihr Name"
@@ -106,7 +104,7 @@ export default function Contact() {
 
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">E-Mail</label>
-                  <input 
+                  <input
                     {...register('email')}
                     type="email"
                     className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
@@ -117,7 +115,7 @@ export default function Contact() {
 
                 <div>
                   <label className="block text-sm font-bold text-slate-700 mb-2">Nachricht</label>
-                  <textarea 
+                  <textarea
                     {...register('message')}
                     rows={4}
                     className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
@@ -126,8 +124,8 @@ export default function Contact() {
                   {errors.message && <p className="text-red-500 text-sm mt-1">{errors.message.message}</p>}
                 </div>
 
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={isSubmitting}
                   className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-4 rounded-lg flex items-center justify-center gap-2 transition-colors uppercase tracking-wide disabled:opacity-70 disabled:cursor-not-allowed"
                 >

@@ -69,7 +69,7 @@ const Calculator: React.FC = () => {
         Email: email,
       };
 
-      const response = await fetch('https://formsubmit.co/ajax/berwegerdigital@gmail.com', {
+      const response = await fetch('https://formsubmit.co/ajax/berwegersolutions@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -107,6 +107,7 @@ const Calculator: React.FC = () => {
   // Pill button for option selection
   const Opt = ({
     value,
+    value,
     current,
     onSelect,
     children,
@@ -115,6 +116,7 @@ const Calculator: React.FC = () => {
     current: string;
     onSelect: (v: string) => void;
     children: React.ReactNode;
+    key?: React.Key;
   }) => {
     const active = current === value;
     return (
