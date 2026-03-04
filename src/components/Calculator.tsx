@@ -107,7 +107,6 @@ const Calculator: React.FC = () => {
   // Pill button for option selection
   const Opt = ({
     value,
-    value,
     current,
     onSelect,
     children,
