@@ -1,7 +1,7 @@
 import React from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { HardHat, Phone, Mail, Menu, X, CheckCircle2, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Calculator from './components/Calculator';
 import Services from './components/Services';
 import Districts from './components/Districts';
@@ -15,15 +15,43 @@ import { districtsData } from './data/districts';
 
 type View = 'home' | 'imprint' | 'privacy' | 'contact' | keyof typeof servicesData | keyof typeof districtsData;
 
+const getViewFromPath = (): View => {
+  const path = typeof window !== 'undefined' ? window.location.pathname.replace(/^\/|\/$/g, '') : '';
+  if (!path) return 'home';
+  if (path === 'impressum') return 'imprint';
+  if (path === 'datenschutz') return 'privacy';
+  if (path === 'contact') return 'contact';
+  if (path.startsWith('leistungen/')) {
+    const service = path.split('/')[1];
+    if (service in servicesData) return service as View;
+  }
+  if (path.startsWith('bezirke/')) {
+    const district = path.split('/')[1];
+    if (district in districtsData) return district as View;
+  }
+  if (path in servicesData) return path as View;
+  if (path in districtsData) return path as View;
+  return 'home';
+};
+
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [isDistrictsOpen, setIsDistrictsOpen] = useState(false);
-  const [currentView, setCurrentView] = useState<View>('home');
+  const [currentView, setCurrentView] = useState<View>(getViewFromPath());
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentView(getViewFromPath());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   const scrollToCalculator = () => {
     if (currentView !== 'home') {
       setCurrentView('home');
+      window.history.pushState({}, '', '/');
       // Wait for render then scroll
       setTimeout(() => {
         const element = document.getElementById('kalkulator');
@@ -46,6 +74,15 @@ function App() {
     setIsServicesOpen(false);
     setIsDistrictsOpen(false);
     window.scrollTo(0, 0);
+
+    let path = '/';
+    if (view === 'imprint') path = '/impressum';
+    else if (view === 'privacy') path = '/datenschutz';
+    else if (view === 'contact') path = '/contact';
+    else if (view in servicesData) path = `/leistungen/${view}`;
+    else if (view in districtsData) path = `/bezirke/${view}`;
+
+    window.history.pushState({}, '', path);
   };
 
   const renderContent = () => {
@@ -94,7 +131,7 @@ function App() {
           <div className="container mx-auto px-4 py-16 md:py-24 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
-                <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold leading-tight">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold leading-tight tracking-tight sm:tracking-normal w-full overflow-hidden text-ellipsis sm:overflow-visible">
                   Dachsanierung <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-sky-300">in Berlin</span>
                 </h1>
